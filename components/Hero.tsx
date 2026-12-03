@@ -3,6 +3,8 @@
 import { ArrowDown, Languages, Smile, Users, UtensilsCrossed } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { kindergarten } from "@/data/kindergarten";
+import { heroPhoto, type GalleryPhoto } from "@/data/gallery";
+import { assetPath } from "@/lib/assetPath";
 import { scrollToSection } from "@/lib/scroll";
 import { ButtonLink } from "./ui/Button";
 import WhatsAppIcon from "./ui/WhatsAppIcon";
@@ -43,6 +45,137 @@ function BrandTitle({ text }: { text: string }) {
       </span>
       {rest}
     </>
+  );
+}
+
+/**
+ * Реальное фото на главном экране. Фото показывается целиком в своих пропорциях
+ * (рамка имеет то же соотношение сторон, что и файл), вокруг — прежние фигурки и маскоты.
+ */
+function HeroPhoto({ photo }: { photo: GalleryPhoto }) {
+  const { lang } = useLanguage();
+  return (
+    <div
+      className="relative mx-auto w-full max-w-[22rem] animate-pop sm:max-w-[28rem] lg:max-w-[33rem]"
+      style={{ animationDelay: "200ms" }}
+    >
+      <div className="relative aspect-[1/0.92]">
+        {/* органическая форма-подложка */}
+        <svg viewBox="0 0 500 460" className="absolute inset-0 h-full w-full" aria-hidden="true">
+          <defs>
+            <clipPath id="hero-blob">
+              <path d="M262 18c86 4 168 52 206 128 36 72 22 168-34 228-52 56-136 80-214 76-84-4-164-44-198-116C-12 260 4 166 58 100 108 40 184 14 262 18z" />
+            </clipPath>
+          </defs>
+          <path
+            d="M262 18c86 4 168 52 206 128 36 72 22 168-34 228-52 56-136 80-214 76-84-4-164-44-198-116C-12 260 4 166 58 100 108 40 184 14 262 18z"
+            fill="#3264F5"
+          />
+          <g clipPath="url(#hero-blob)">
+            <path d="M-20 350c80-40 160-44 230-18s170 26 300-20V480H-20z" fill="#4CC9A0" />
+            <path d="M64 384c60-24 130-26 196-8 68 18 136 14 190-14" stroke="#FFFCF2" strokeWidth="4" strokeDasharray="2 14" strokeLinecap="round" fill="none" opacity=".7" />
+          </g>
+        </svg>
+
+        <Rainbow className="absolute left-[22%] top-[1%] w-[56%] opacity-95" />
+        <Cloud className="motion-desktop absolute -left-[3%] top-[6%] w-[22%] animate-drift" />
+        <Cloud className="motion-desktop absolute -right-[2%] top-[64%] w-[18%] animate-drift" style={{ animationDelay: "-12s" }} />
+
+        {/* фото в фигурной рамке */}
+        <figure className="absolute left-[7%] right-[7%] top-[13%] -rotate-2 rounded-[2rem_2rem_2rem_0.8rem] bg-white p-1.5 shadow-[0_12px_0_-4px_rgba(36,52,83,0.18)] sm:p-2 sm:rounded-[2.4rem_2.4rem_2.4rem_1rem]">
+          <div
+            className="overflow-hidden rounded-[1.6rem_1.6rem_1.6rem_0.5rem] bg-sky sm:rounded-[1.9rem_1.9rem_1.9rem_0.6rem]"
+            style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={assetPath(photo.src)}
+              alt={photo.alt[lang]}
+              width={photo.width}
+              height={photo.height}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-contain"
+            />
+          </div>
+        </figure>
+
+        <Sun className="motion-desktop absolute right-[1%] top-[2%] w-[16%] animate-float" />
+
+        {/* шарики */}
+        <Balloon className="motion-desktop absolute left-[3%] top-[1%] w-[8%] animate-float" color="#FF786F" />
+        <Balloon className="motion-desktop absolute left-[11%] top-[3%] w-[7%] animate-float" color="#FFD54A" style={{ animationDelay: "-2s" }} />
+        <Balloon className="motion-desktop absolute right-[19%] top-[0%] w-[7%] animate-float" color="#FFFFFF" style={{ animationDelay: "-3.4s" }} />
+
+        {/* маскоты выглядывают из-за нижних углов рамки */}
+        <Girl className="absolute -bottom-[3%] -left-[2%] w-[19%] animate-bob drop-shadow-[0_8px_0_rgba(36,52,83,0.12)]" />
+        <Boy
+          className="absolute -bottom-[4%] -right-[1%] w-[19%] animate-bob drop-shadow-[0_8px_0_rgba(36,52,83,0.12)]"
+          style={{ animationDelay: "-1.8s" }}
+        />
+
+        <Blocks className="absolute bottom-[1%] left-[50%] w-[9%] -translate-x-1/2" />
+        <Flower className="absolute bottom-[3%] left-[19%] w-[6%] animate-sway" color="#FF786F" />
+        <Flower className="absolute bottom-[4%] right-[20%] w-[5.5%] animate-sway" color="#FFD54A" style={{ animationDelay: "-2.5s" }} />
+        <Star className="absolute left-[1%] top-[40%] w-[5%] animate-twinkle" />
+        <Sparkle className="absolute right-[1%] top-[44%] w-[4%] animate-twinkle" color="#FFD54A" style={{ animationDelay: "-1.6s" }} />
+      </div>
+    </div>
+  );
+}
+
+/** Прежняя иллюстрация — показывается, если в data/gallery.ts heroPhoto = null. */
+function HeroIllustration({ label }: { label: string }) {
+  return (
+    <div
+      className="relative mx-auto w-full max-w-[22rem] animate-pop sm:max-w-[28rem] lg:max-w-[33rem]"
+      style={{ animationDelay: "200ms" }}
+      role="img"
+      aria-label={label}
+    >
+      <div className="relative aspect-[1/0.92]">
+        {/* органическая форма */}
+        <svg viewBox="0 0 500 460" className="absolute inset-0 h-full w-full" aria-hidden="true">
+          <defs>
+            <clipPath id="hero-blob">
+              <path d="M262 18c86 4 168 52 206 128 36 72 22 168-34 228-52 56-136 80-214 76-84-4-164-44-198-116C-12 260 4 166 58 100 108 40 184 14 262 18z" />
+            </clipPath>
+          </defs>
+          <path
+            d="M262 18c86 4 168 52 206 128 36 72 22 168-34 228-52 56-136 80-214 76-84-4-164-44-198-116C-12 260 4 166 58 100 108 40 184 14 262 18z"
+            fill="#3264F5"
+          />
+          <g clipPath="url(#hero-blob)">
+          <path d="M-20 350c80-40 160-44 230-18s170 26 300-20V480H-20z" fill="#4CC9A0" />
+          <path d="M64 384c60-24 130-26 196-8 68 18 136 14 190-14" stroke="#FFFCF2" strokeWidth="4" strokeDasharray="2 14" strokeLinecap="round" fill="none" opacity=".7" />
+          </g>
+        </svg>
+
+        <Rainbow className="absolute left-[14%] top-[16%] w-[72%] opacity-95" />
+        <Sun className="motion-desktop absolute right-[4%] top-[2%] w-[16%] animate-float" />
+        <Cloud className="motion-desktop absolute left-[2%] top-[30%] w-[22%] animate-drift" />
+        <Cloud className="motion-desktop absolute right-[8%] top-[34%] w-[18%] animate-drift" style={{ animationDelay: "-12s" }} />
+
+        {/* шарики */}
+        <Balloon className="motion-desktop absolute left-[16%] top-[4%] w-[8%] animate-float" color="#FF786F" />
+        <Balloon className="motion-desktop absolute left-[24%] top-[9%] w-[7%] animate-float" color="#FFD54A" style={{ animationDelay: "-2s" }} />
+        <Balloon className="motion-desktop absolute right-[24%] top-[11%] w-[7%] animate-float" color="#FFFFFF" style={{ animationDelay: "-3.4s" }} />
+
+        {/* маскоты */}
+        <Girl className="absolute bottom-[9%] left-[18%] w-[30%] animate-bob drop-shadow-[0_8px_0_rgba(36,52,83,0.12)]" />
+        <Boy
+          className="absolute bottom-[7%] right-[18%] w-[30%] animate-bob drop-shadow-[0_8px_0_rgba(36,52,83,0.12)]"
+          style={{ animationDelay: "-1.8s" }}
+        />
+
+        <Blocks className="absolute bottom-[4%] left-[46%] w-[10%] -translate-x-1/2" />
+        <Flower className="absolute bottom-[12%] left-[8%] w-[7%] animate-sway" color="#FF786F" />
+        <Flower className="absolute bottom-[14%] right-[6%] w-[6%] animate-sway" color="#FFD54A" style={{ animationDelay: "-2.5s" }} />
+        <Star className="absolute left-[4%] top-[12%] w-[5%] animate-twinkle" />
+        <Sparkle className="absolute right-[2%] top-[48%] w-[4%] animate-twinkle" color="#FFD54A" style={{ animationDelay: "-1.6s" }} />
+      </div>
+    </div>
   );
 }
 
@@ -141,55 +274,8 @@ export default function Hero() {
           </ul>
         </div>
 
-        {/* иллюстрация */}
-        <div
-          className="relative mx-auto w-full max-w-[22rem] animate-pop sm:max-w-[28rem] lg:max-w-[33rem]"
-          style={{ animationDelay: "200ms" }}
-          role="img"
-          aria-label={t.hero.illustration}
-        >
-          <div className="relative aspect-[1/0.92]">
-            {/* органическая форма */}
-            <svg viewBox="0 0 500 460" className="absolute inset-0 h-full w-full" aria-hidden="true">
-              <defs>
-                <clipPath id="hero-blob">
-                  <path d="M262 18c86 4 168 52 206 128 36 72 22 168-34 228-52 56-136 80-214 76-84-4-164-44-198-116C-12 260 4 166 58 100 108 40 184 14 262 18z" />
-                </clipPath>
-              </defs>
-              <path
-                d="M262 18c86 4 168 52 206 128 36 72 22 168-34 228-52 56-136 80-214 76-84-4-164-44-198-116C-12 260 4 166 58 100 108 40 184 14 262 18z"
-                fill="#3264F5"
-              />
-              <g clipPath="url(#hero-blob)">
-              <path d="M-20 350c80-40 160-44 230-18s170 26 300-20V480H-20z" fill="#4CC9A0" />
-              <path d="M64 384c60-24 130-26 196-8 68 18 136 14 190-14" stroke="#FFFCF2" strokeWidth="4" strokeDasharray="2 14" strokeLinecap="round" fill="none" opacity=".7" />
-              </g>
-            </svg>
-
-            <Rainbow className="absolute left-[14%] top-[16%] w-[72%] opacity-95" />
-            <Sun className="motion-desktop absolute right-[4%] top-[2%] w-[16%] animate-float" />
-            <Cloud className="motion-desktop absolute left-[2%] top-[30%] w-[22%] animate-drift" />
-            <Cloud className="motion-desktop absolute right-[8%] top-[34%] w-[18%] animate-drift" style={{ animationDelay: "-12s" }} />
-
-            {/* шарики */}
-            <Balloon className="motion-desktop absolute left-[16%] top-[4%] w-[8%] animate-float" color="#FF786F" />
-            <Balloon className="motion-desktop absolute left-[24%] top-[9%] w-[7%] animate-float" color="#FFD54A" style={{ animationDelay: "-2s" }} />
-            <Balloon className="motion-desktop absolute right-[24%] top-[11%] w-[7%] animate-float" color="#FFFFFF" style={{ animationDelay: "-3.4s" }} />
-
-            {/* маскоты */}
-            <Girl className="absolute bottom-[9%] left-[18%] w-[30%] animate-bob drop-shadow-[0_8px_0_rgba(36,52,83,0.12)]" />
-            <Boy
-              className="absolute bottom-[7%] right-[18%] w-[30%] animate-bob drop-shadow-[0_8px_0_rgba(36,52,83,0.12)]"
-              style={{ animationDelay: "-1.8s" }}
-            />
-
-            <Blocks className="absolute bottom-[4%] left-[46%] w-[10%] -translate-x-1/2" />
-            <Flower className="absolute bottom-[12%] left-[8%] w-[7%] animate-sway" color="#FF786F" />
-            <Flower className="absolute bottom-[14%] right-[6%] w-[6%] animate-sway" color="#FFD54A" style={{ animationDelay: "-2.5s" }} />
-            <Star className="absolute left-[4%] top-[12%] w-[5%] animate-twinkle" />
-            <Sparkle className="absolute right-[2%] top-[48%] w-[4%] animate-twinkle" color="#FFD54A" style={{ animationDelay: "-1.6s" }} />
-          </div>
-        </div>
+        {/* фото / иллюстрация */}
+        {heroPhoto ? <HeroPhoto photo={heroPhoto} /> : <HeroIllustration label={t.hero.illustration} />}
       </div>
     </section>
   );

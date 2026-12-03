@@ -128,7 +128,7 @@ export default function Lightbox({ photos, index, onClose, onChange }: Props) {
                 width={photo.width}
                 height={photo.height}
                 decoding="async"
-                className="pointer-events-auto max-h-[calc(100svh-7rem)] w-auto max-w-full rounded-[1.5rem] object-contain shadow-2xl"
+                className="pointer-events-auto max-h-[calc(100svh-7rem)] w-auto max-w-full rounded-[1.6rem_1.6rem_1.6rem_0.6rem] border-[5px] border-white bg-white object-contain shadow-2xl"
                 style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
               />
               <figcaption className="mt-3 max-w-xl text-center text-sm font-semibold text-white/85">

@@ -163,3 +163,46 @@ section[id] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Галерея: ширина сетки ограничена так, чтобы плитки 3:4 вместе с заголовком помещались в один экран.
+ * --cols / --rows задаются из Gallery.tsx, --reserve — место под заголовок, отступы и переключатель страниц.
+ */
+.gallery-grid-wrap {
+  --gap: 0.75rem;
+  --reserve: 22rem;
+  margin-inline: auto;
+  width: 100%;
+  max-width: min(
+    100%,
+    max(
+      17rem,
+      calc(
+        (100svh - var(--header-h) - var(--reserve) - (var(--rows) - 1) * var(--gap)) / var(--rows) * 0.75 * var(--cols) +
+          (var(--cols) - 1) * var(--gap) + 1.25rem
+      )
+    )
+  );
+}
+/* flex + перенос: неполный последний ряд выравнивается по центру */
+.gallery-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+}
+.gallery-grid > li {
+  width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+}
+@media (min-width: 640px) {
+  .gallery-grid-wrap {
+    --gap: 1.1rem;
+    --reserve: 21rem;
+  }
+}
+@media (min-width: 1024px) {
+  .gallery-grid-wrap {
+    --gap: 1.4rem;
+    --reserve: 18.5rem;
+  }
+}
